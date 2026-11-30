@@ -406,13 +406,9 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
       }
     }
 
-    // 3. Sync Trip delivery / POD details into Pod collection
-    const hasPodOrDelivery =
-      Boolean(trip.podDate && String(trip.podDate).trim()) ||
-      Boolean(trip.deliveryDate) ||
-      trip.status === "delivered" ||
-      trip.status === "completed";
-    if (hasPodOrDelivery) {
+    // 3. Sync Trip details into Pod collection (auto-create on trip create as pending if not cancelled)
+    const shouldSyncPod = trip.status !== "cancelled";
+    if (shouldSyncPod) {
       const parsedPodDate = parseDate(trip.podDate);
       const podStatusVal =
         trip.podStatus && ["pending", "received", "verified"].includes(trip.podStatus)
