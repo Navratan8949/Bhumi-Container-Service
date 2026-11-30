@@ -9,6 +9,7 @@ const AdvanceMemo = require("../models/AdvanceMemo");
 const Vendor = require("../models/Vendor");
 const CustomerInvoice = require("../models/CustomerInvoice");
 const VendorBill = require("../models/VendorBill");
+const Pod = require("../models/Pod");
 const { getNextSequence } = require("../utils/sequenceService");
 
 const isValidObjectId = (id) => {
@@ -402,6 +403,55 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
         vb.outstandingAmount = outstanding;
         vb.paymentStatus = paymentStatus;
         await vb.save();
+      }
+    }
+
+    // 3. Sync Trip delivery / POD details into Pod collection
+    const hasPodOrDelivery =
+      Boolean(trip.podDate && String(trip.podDate).trim()) ||
+      Boolean(trip.deliveryDate) ||
+      trip.status === "delivered" ||
+      trip.status === "completed";
+    if (hasPodOrDelivery) {
+      const parsedPodDate = parseDate(trip.podDate);
+      const podStatusVal =
+        trip.podStatus && ["pending", "received", "verified"].includes(trip.podStatus)
+          ? trip.podStatus
+          : trip.podDate && String(trip.podDate).trim()
+            ? "received"
+            : "pending";
+      const existingPod = await Pod.findOne({ companyId, tripId: trip._id });
+      if (!existingPod) {
+        let vehNo = trip.truckNumber || "";
+        if (!vehNo && trip.vehicleId) {
+          const vDoc = await Vehicle.findById(trip.vehicleId);
+          if (vDoc?.vehicleNumber) vehNo = vDoc.vehicleNumber;
+        }
+        await Pod.create({
+          companyId,
+          tripId: trip._id,
+          tripNumber: trip.tripNumber || "",
+          vehicleId: trip.vehicleId || null,
+          vehicleNumber: vehNo,
+          partyId: trip.partyId || null,
+          partyName: trip.partyName || "",
+          fromLocation: trip.fromCity || "",
+          toLocation: trip.toCity || "",
+          deliveryDate: trip.deliveryDate || null,
+          podDate: parsedPodDate,
+          podStatus: podStatusVal,
+        });
+      } else {
+        if (trip.deliveryDate) existingPod.deliveryDate = trip.deliveryDate;
+        if (parsedPodDate) existingPod.podDate = parsedPodDate;
+        if (trip.podDate && String(trip.podDate).trim() && existingPod.podStatus === "pending") {
+          existingPod.podStatus = "received";
+        }
+        if (trip.tripNumber) existingPod.tripNumber = trip.tripNumber;
+        if (trip.partyName) existingPod.partyName = trip.partyName;
+        if (trip.fromCity) existingPod.fromLocation = trip.fromCity;
+        if (trip.toCity) existingPod.toLocation = trip.toCity;
+        await existingPod.save();
       }
     }
   } catch (err) {
@@ -866,8 +916,8 @@ const dispatchTrip = async (req, res) => {
     trip.status = "dispatched";
     if (!trip.tripStartDate) trip.tripStartDate = new Date();
     await trip.save();
-
     await syncTripRelatedStatuses(trip);
+    await syncTripToCustomerInvoiceAndVendorBill(trip);
 
     return res.status(200).json({
       success: true,
@@ -897,8 +947,8 @@ const startTrip = async (req, res) => {
       trip.startingOdometer = Number(req.body.startingOdometer) || trip.startingOdometer;
     }
     await trip.save();
-
     await syncTripRelatedStatuses(trip);
+    await syncTripToCustomerInvoiceAndVendorBill(trip);
 
     return res.status(200).json({
       success: true,
@@ -928,8 +978,8 @@ const deliverTrip = async (req, res) => {
       trip.endingOdometer = Number(req.body.endingOdometer) || trip.endingOdometer;
     }
     await trip.save();
-
     await syncTripRelatedStatuses(trip);
+    await syncTripToCustomerInvoiceAndVendorBill(trip);
 
     return res.status(200).json({
       success: true,
@@ -959,8 +1009,8 @@ const completeTrip = async (req, res) => {
       trip.endingOdometer = Number(req.body.endingOdometer) || trip.endingOdometer;
     }
     await trip.save();
-
     await syncTripRelatedStatuses(trip);
+    await syncTripToCustomerInvoiceAndVendorBill(trip);
 
     return res.status(200).json({
       success: true,
@@ -986,8 +1036,8 @@ const cancelTrip = async (req, res) => {
 
     trip.status = "cancelled";
     await trip.save();
-
     await syncTripRelatedStatuses(trip);
+    await syncTripToCustomerInvoiceAndVendorBill(trip);
 
     return res.status(200).json({
       success: true,
@@ -1223,6 +1273,7 @@ const deleteTrip = async (req, res) => {
     await syncTripRelatedStatuses(trip);
     await CustomerInvoice.deleteOne({ companyId, tripId: trip._id }).catch(() => {});
     await VendorBill.deleteOne({ companyId, tripId: trip._id }).catch(() => {});
+    await Pod.deleteOne({ companyId, tripId: trip._id }).catch(() => {});
 
     return res.status(200).json({
       success: true,

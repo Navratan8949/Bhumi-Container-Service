@@ -183,10 +183,10 @@ export default function Header({ user, onMenu, collapsed, onToggleCollapse }) {
   const quickActions = isAccountant
     ? [
         {
-          label: "New Advance Memo",
-          hint: "Issue driver advance & create voucher",
-          icon: FileText,
-          href: "/advance-memos?autoOpenAdd=true",
+          label: "Add P.O.D.",
+          hint: "Record delivery date & upload POD receipt",
+          icon: FileCheck,
+          href: "/pods",
         },
         {
           label: "Company Lorry Settlement",
@@ -211,6 +211,12 @@ export default function Header({ user, onMenu, collapsed, onToggleCollapse }) {
           hint: "Fleet diesel, repairs & operational expenses",
           icon: Fuel,
           href: "/expenses?autoOpenAdd=true",
+        },
+        {
+          label: "Office Expense",
+          hint: "Staff & office administrative expenses",
+          icon: FileText,
+          href: "/office-expenses?autoOpenAdd=true",
         },
       ]
     : [

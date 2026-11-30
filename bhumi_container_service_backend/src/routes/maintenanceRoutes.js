@@ -18,7 +18,7 @@ router.use(authMiddleware);
 
 router.post(
   "/",
-  roleMiddleware("super_admin", "admin", "manager"),
+  roleMiddleware("super_admin", "admin", "manager", "accountant"),
   createMaintenance,
 );
 
@@ -42,7 +42,7 @@ router.get(
 
 router.put(
   "/:id",
-  roleMiddleware("super_admin", "admin", "manager"),
+  roleMiddleware("super_admin", "admin", "manager", "accountant"),
   updateMaintenance,
 );
 

@@ -37,6 +37,8 @@ const driverTripSettlementRoutes = require("./routes/driverTripSettlementRoutes"
 const settingRoutes = require("./routes/settingRoutes");
 const advanceMemoRoutes = require("./routes/advanceMemoRoutes");
 const loanRoutes = require("./routes/loanRoutes");
+const podRoutes = require("./routes/podRoutes");
+const bankStatementRoutes = require("./routes/bankStatementRoutes");
 const activityLogRoutes = require("./routes/activityLogRoutes");
 const activityLogger = require("./middleware/activityLogger");
 
@@ -118,6 +120,8 @@ app.use("/api/driver-trip-settlements", driverTripSettlementRoutes);
 app.use("/api/settings", settingRoutes);
 app.use("/api/advance-memos", advanceMemoRoutes);
 app.use("/api/loans", loanRoutes);
+app.use("/api/pods", podRoutes);
+app.use("/api/bank-statements", bankStatementRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({

@@ -14,13 +14,14 @@ const finance = [...operations, ROLES.ACCOUNTANT];
 export const moduleAccess = {
   dashboard: allRoles,
   settings: companyAdmins,
-  reports: finance,
+  reports: companyAdmins,
   companies: companyAdmins,
   users: companyAdmins,
 
   // Operations & Billing
-  customers: finance,
-  "advance-memos": finance,
+  customers: operations,
+  "advance-memos": operations,
+  pods: finance,
   trips: operations,
   "driver-trip-settlements": finance,
   "vendor-bills": finance,
@@ -31,15 +32,16 @@ export const moduleAccess = {
   drivers: operations,
   vendors: operations,
   fuels: operations,
-  maintenances: operations,
-  tyres: operations,
+  maintenances: finance,
+  tyres: finance,
   "vehicle-documents": operations,
 
   // Accounts & Expenses
   "office-expenses": finance,
   expenses: finance,
-  loans: finance,
+  loans: operations,
   "profit-loss": finance,
+  "bank-statements": companyAdmins,
 };
 
 export const roleHome = {
@@ -53,6 +55,7 @@ export const roleMenu = {
     Operations: [
       "customers",
       "advance-memos",
+      "pods",
       "trips",
       "driver-trip-settlements",
       "vendor-bills",
@@ -70,6 +73,7 @@ export const roleMenu = {
       "office-expenses",
       "expenses",
       "loans",
+      "bank-statements",
       "profit-loss",
       "reports",
       "users",
@@ -79,16 +83,15 @@ export const roleMenu = {
   [ROLES.ACCOUNTANT]: {
     "Accounts & Finance": [
       "dashboard",
-      "customers",
-      "advance-memos",
+      "pods",
       "driver-trip-settlements",
       "vendor-bills",
       "customer-invoices",
       "office-expenses",
       "expenses",
-      "loans",
+      "tyres",
+      "maintenances",
       "profit-loss",
-      "reports",
     ],
   },
 };
@@ -180,16 +183,15 @@ export const getVisibleGroupItems = (role, groups = []) => {
         label: "Accounts & Finance",
         items: [
           ["dashboard", "Accounts Dashboard", "LayoutDashboard"],
-          ["customers", "Customer Master", "Users"],
-          ["advance-memos", "Advance Memo", "FileText"],
+          ["pods", "P.O.D. (Delivery & Receipt)", "FileCheck"],
           ["driver-trip-settlements", "Company Lorry Settlement", "Banknote"],
           ["vendor-bills", "Market Lorry Account", "Building2"],
           ["customer-invoices", "Party Account", "ReceiptText"],
           ["office-expenses", "Office Expenses", "Building2"],
           ["expenses", "Driver Expenses", "ReceiptIndianRupee"],
-          ["loans", "Loans & EMIs", "Landmark"],
+          ["tyres", "Tyre Management", "CircleDot"],
+          ["maintenances", "Maintenance", "Wrench"],
           ["profit-loss", "Profit & Loss (P&L)", "TrendingUp"],
-          ["reports", "Fleet & Audit Reports", "FileBarChart2"],
         ],
       },
     ];

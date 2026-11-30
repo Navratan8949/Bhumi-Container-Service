@@ -315,29 +315,33 @@ function SimpleDashboard({ role }) {
 
 function AccountantDashboard({ d, load, loading, activeCompany }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState("memos"); // "memos" | "settlements" | "expenses"
-  const [recentMemos, setRecentMemos] = useState([]);
+  const [activeTab, setActiveTab] = useState("pods"); // "pods" | "settlements" | "expenses"
+  const [recentPods, setRecentPods] = useState([]);
+  const [recentInvoices, setRecentInvoices] = useState([]);
+  const [recentBills, setRecentBills] = useState([]);
   const [recentSettlements, setRecentSettlements] = useState([]);
   const [recentExpenses, setRecentExpenses] = useState([]);
   const [recentLoading, setRecentLoading] = useState(true);
 
-  // Load recent records for Advance, Settlements, and Expenses
+  // Load recent records for P.O.D., Party Account, Market Lorry, Settlements, and Expenses
   useEffect(() => {
     let cancel = false;
     const fetchAccountsData = async () => {
       setRecentLoading(true);
       try {
-        const [memosRes, settRes, expRes] = await Promise.all([
-          api
-            .get("/advance-memos?limit=6")
-            .catch(() => ({ data: { data: [] } })),
+        const [podsRes, invRes, billsRes, settRes, expRes] = await Promise.all([
+          api.get("/pods").catch(() => ({ data: { data: [] } })),
+          api.get("/customer-invoices?limit=10").catch(() => ({ data: { data: [] } })),
+          api.get("/vendor-bills?limit=10").catch(() => ({ data: { data: [] } })),
           api
             .get("/driver-trip-settlements?limit=6")
             .catch(() => ({ data: { data: [] } })),
           api.get("/expenses?limit=6").catch(() => ({ data: { data: [] } })),
         ]);
         if (!cancel) {
-          setRecentMemos(memosRes.data?.data || []);
+          setRecentPods((podsRes.data?.data || []).slice(0, 6));
+          setRecentInvoices(invRes.data?.data || []);
+          setRecentBills(billsRes.data?.data || []);
           setRecentSettlements(settRes.data?.data || []);
           setRecentExpenses(expRes.data?.data || []);
         }
@@ -355,7 +359,6 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
 
   // Financial figures from dashboard stats
   const expenses = d?.accounts?.expenses || {};
-  const advances = d?.hr?.advances || {};
   const totalBurn = Number(expenses.total || 0);
   const fuelBurn = Number(expenses.fuel || d?.fleet?.fuel?.expense || 0);
   const maintBurn = Number(
@@ -366,16 +369,14 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
   );
   const generalBurn = Number(expenses.general || 0);
 
-  // Advance Memo stats
-  const advanceMemosCount = d?.advanceMemos?.total || recentMemos.length;
-  const unsettledAdvanceMemos =
-    d?.advanceMemos?.pending ||
-    recentMemos.filter((m) => m.status !== "settled").length;
-  const totalAdvanceDisbursed =
-    recentMemos.reduce((acc, m) => acc + (Number(m.advance) || 0), 0) ||
-    Number(advances.amount || 0);
-  const totalMemoBalancePending = recentMemos.reduce(
-    (acc, m) => acc + (Number(m.balance) || 0),
+  // P.O.D., Party Account & Market Lorry stats
+  const podsCount = recentPods.length;
+  const partyPendingBalance = recentInvoices.reduce(
+    (acc, inv) => acc + (Number(inv.outstandingAmount) || 0),
+    0,
+  );
+  const marketLorryPending = recentBills.reduce(
+    (acc, vb) => acc + (Number(vb.outstandingAmount) || 0),
     0,
   );
 
@@ -452,9 +453,8 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
               Commercial Accounts &amp; Settlement Desk
             </h1>
             <p className="mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-300">
-              Dedicated control desk for Trip Advance Memos, Driver Trip
-              Settlements, and Fleet Operational Expenses
-              monitoring.
+              Dedicated control desk for P.O.D. Tracking, Party &amp; Market Lorry
+              Accounts, Driver Settlements, and Operational Expenses.
             </p>
           </div>
 
@@ -474,135 +474,31 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
         </div>
       </section>
 
-      {/* 2. Fast Accounts Launchpad: 3 Core Workflows */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {/* Advance Memo Action Card */}
-        <div className="group relative overflow-hidden rounded-2xl border border-pink-200/90 bg-gradient-to-br from-pink-50/70 via-white to-pink-50/30 p-5 shadow-xs transition hover:shadow-md hover:border-pink-300">
-          <div className="flex items-start justify-between">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-pink-600 text-white font-bold shadow-md shadow-pink-600/20">
-              <FileText className="h-6 w-6" />
-            </span>
-            <span className="rounded-full bg-pink-100 text-pink-700 text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider">
-              1. Advance Desk
-            </span>
-          </div>
-          <h2 className="mt-4 text-base font-black text-slate-900">
-            Advance Memos (Advance)
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-            Create pre-trip vouchers, disburse diesel &amp; cash advance to
-            drivers, and generate printable memo slips.
-          </p>
-          <div className="mt-4 flex items-center gap-2 pt-3 border-t border-pink-100">
-            <button
-              onClick={() => router.push("/advance-memos?autoOpenAdd=true")}
-              className="flex-1 rounded-xl bg-pink-600 px-3 py-2 text-center text-xs font-bold text-white shadow-xs hover:bg-pink-700 transition cursor-pointer"
-            >
-              + New Advance Memo
-            </button>
-            <button
-              onClick={() => router.push("/advance-memos")}
-              className="rounded-xl border border-pink-200 bg-white px-3 py-2 text-xs font-bold text-pink-700 hover:bg-pink-50 transition cursor-pointer"
-            >
-              View Memos ➔
-            </button>
-          </div>
-        </div>
-
-        {/* Settlement Action Card */}
-        <div className="group relative overflow-hidden rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 p-5 shadow-xs transition hover:shadow-md hover:border-emerald-300">
-          <div className="flex items-start justify-between">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/20">
-              <Banknote className="h-6 w-6" />
-            </span>
-            <span className="rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider">
-              2. Settlement Desk
-            </span>
-          </div>
-          <h2 className="mt-4 text-base font-black text-slate-900">
-            Trip Settlement
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-            Calculate driver expenses vs advance given, adjust toll &amp; fuel
-            bills, and settle final driver balance.
-          </p>
-          <div className="mt-4 flex items-center gap-2 pt-3 border-t border-emerald-100">
-            <button
-              onClick={() =>
-                router.push("/driver-trip-settlements?autoOpenAdd=true")
-              }
-              className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-center text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
-            >
-              + Settle Trip Balance
-            </button>
-            <button
-              onClick={() => router.push("/driver-trip-settlements")}
-              className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
-            >
-              Settlements ➔
-            </button>
-          </div>
-        </div>
-
-        {/* Expense Dekhna Action Card */}
-        <div className="group relative overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50/70 via-white to-amber-50/30 p-5 shadow-xs transition hover:shadow-md hover:border-amber-300">
-          <div className="flex items-start justify-between">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20">
-              <Fuel className="h-6 w-6" />
-            </span>
-            <span className="rounded-full bg-amber-100 text-amber-800 text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider">
-              3. Expense Desk
-            </span>
-          </div>
-          <h2 className="mt-4 text-base font-black text-slate-900">
-            Fleet &amp; Operational Expenses
-          </h2>
-          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-            Track diesel slips, garage maintenance, tyre purchases, highway
-            tolls, and branch office operational expenses.
-          </p>
-          <div className="mt-4 flex items-center gap-2 pt-3 border-t border-amber-100">
-            <button
-              onClick={() => router.push("/expenses?autoOpenAdd=true")}
-              className="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-center text-xs font-bold text-white shadow-xs hover:bg-slate-800 transition cursor-pointer"
-            >
-              + Record Expense
-            </button>
-            <button
-              onClick={() => router.push("/expenses")}
-              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-50 transition cursor-pointer"
-            >
-              View Expenses ➔
-            </button>
-          </div>
-        </div>
-      </section>
-
       {/* 3. Core Accounting Metrics (6 Stat Cards) */}
       <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Stat
-          icon={HandCoins}
+          icon={FileCheck}
           color="rose"
-          label="Total Advance Disbursed"
-          value={money(totalAdvanceDisbursed)}
-          hint={`${advanceMemosCount} Total Advance Memos`}
-          href="/advance-memos"
+          label="P.O.D. Records"
+          value={`${podsCount} PODs`}
+          hint="Delivery &amp; Receipts"
+          href="/pods"
         />
         <Stat
-          icon={FileText}
+          icon={Receipt}
           color="indigo"
-          label="Open Advance Memos"
-          value={`${unsettledAdvanceMemos} Open`}
-          hint="Awaiting trip closure"
-          href="/advance-memos"
+          label="Party Balance Due"
+          value={money(partyPendingBalance)}
+          hint="Receivable from parties"
+          href="/customer-invoices"
         />
         <Stat
           icon={IndianRupee}
           color="amber"
-          label="Pending Settlement Balance"
-          value={money(totalMemoBalancePending)}
-          hint="Balance freight to receive"
-          href="/advance-memos"
+          label="Market Lorry Balance"
+          value={money(marketLorryPending)}
+          hint="Payable to market lorries"
+          href="/vendor-bills"
         />
         <Stat
           icon={CheckCircle2}
@@ -617,16 +513,16 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
           color="rose"
           label="Total Operational Expenses"
           value={money(totalBurn)}
-          hint="Diesel, repairs &amp; tolls"
+          hint="Office, driver, tyre &amp; maint."
           href="/expenses"
         />
         <Stat
-          icon={Fuel}
+          icon={Wrench}
           color="amber"
-          label="Diesel &amp; Toll Expenses"
-          value={money(fuelBurn + generalBurn)}
-          hint={`${money(fuelBurn)} Diesel • ${money(generalBurn)} Toll`}
-          href="/expenses"
+          label="Tyre &amp; Maintenance"
+          value={money(tyresBurn + maintBurn)}
+          hint={`${money(tyresBurn)} Tyre • ${money(maintBurn)} Maint.`}
+          href="/maintenances"
         />
       </section>
 
@@ -766,21 +662,21 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
               Live Accounts Ledgers &amp; Recent Records
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Instant view of Advance Vouchers, Driver Settlements,
+              Instant view of P.O.D. Tracking, Driver Settlements,
               and Operational Expenses.
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
             <button
-              onClick={() => setActiveTab("memos")}
+              onClick={() => setActiveTab("pods")}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                activeTab === "memos"
+                activeTab === "pods"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-500 hover:text-slate-900"
               }`}
             >
-              Advance Memos ({recentMemos.length})
+              P.O.D. Records ({recentPods.length})
             </button>
             <button
               onClick={() => setActiveTab("settlements")}
@@ -805,93 +701,77 @@ function AccountantDashboard({ d, load, loading, activeCompany }) {
           </div>
         </div>
 
-        {/* Tab 1: Advance Memos */}
-        {activeTab === "memos" && (
+        {/* Tab 1: P.O.D. Records */}
+        {activeTab === "pods" && (
           <div className="mt-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-slate-600">
-                Recent Advance Memo Vouchers
+                Recent Proof of Delivery (P.O.D.) Entries
               </span>
               <Link
-                href="/advance-memos"
+                href="/pods"
                 className="text-xs font-bold text-pink-700 hover:underline flex items-center gap-1"
               >
-                Go to Advance Memo Register{" "}
+                Go to P.O.D. Register{" "}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
             {recentLoading ? (
               <div className="py-12 text-center text-xs text-slate-400">
-                Loading advance memos...
+                Loading P.O.D. records...
               </div>
-            ) : recentMemos.length === 0 ? (
+            ) : recentPods.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">
-                No advance memos recorded yet.
+                No P.O.D. records added yet.
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-100">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-rose-50/90 text-[11px] font-black uppercase text-slate-800 border-b border-rose-200/80">
                     <tr>
-                      <th className="px-3.5 py-2.5">Memo #</th>
-                      <th className="px-3.5 py-2.5">Date</th>
-                      <th className="px-3.5 py-2.5">Truck / Vehicle</th>
-                      <th className="px-3.5 py-2.5">Party (M/s)</th>
-                      <th className="px-3.5 py-2.5 text-right">Freight (₹)</th>
-                      <th className="px-3.5 py-2.5 text-right text-emerald-700 font-bold">
-                        Advance (₹)
-                      </th>
-                      <th className="px-3.5 py-2.5 text-right text-amber-700 font-bold">
-                        Balance (₹)
-                      </th>
+                      <th className="px-3.5 py-2.5">Trip No</th>
+                      <th className="px-3.5 py-2.5">Gaadi No</th>
+                      <th className="px-3.5 py-2.5">Party Name</th>
+                      <th className="px-3.5 py-2.5">Route</th>
+                      <th className="px-3.5 py-2.5">Delivery Date</th>
+                      <th className="px-3.5 py-2.5">POD Date</th>
                       <th className="px-3.5 py-2.5 text-center">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
-                    {recentMemos.map((m, idx) => (
+                    {recentPods.map((p, idx) => (
                       <tr
-                        key={m._id}
+                        key={p._id}
                         className={`${idx % 2 === 0 ? "bg-white hover:bg-[#f8f8f8]" : "bg-amber-50/80 hover:bg-amber-100/70"} transition-colors`}
                       >
-                        <td className="px-3.5 py-2.5 font-bold text-slate-900">
-                          {m.memoNumber ? `#${m.memoNumber}` : "-"}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-slate-500">
-                          {m.date
-                            ? new Date(m.date).toLocaleDateString("en-IN")
-                            : "-"}
+                        <td className="px-3.5 py-2.5 font-mono font-bold text-emerald-800">
+                          {p.tripNumber || p.tripId?.tripNumber || "—"}
                         </td>
                         <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900">
-                          {m.truckNumber ||
-                            m.vehicleId?.vehicleNumber ||
-                            "Company Truck"}
+                          {p.vehicleNumber || p.vehicleId?.vehicleNumber || "—"}
                         </td>
-                        <td className="px-3.5 py-2.5">
-                          <span className="font-semibold text-slate-900 truncate max-w-[150px] block">
-                            {m.partyName || m.partyId?.name || "-"}
-                          </span>
+                        <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                          {p.partyName || p.partyId?.name || "—"}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-bold">
-                          ₹{Number(m.totalFreight || 0).toLocaleString("en-IN")}
+                        <td className="px-3.5 py-2.5 text-slate-600">
+                          {p.fromLocation || p.toLocation
+                            ? `${p.fromLocation || "—"} ➔ ${p.toLocation || "—"}`
+                            : "—"}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-700">
-                          ₹{Number(m.advance || 0).toLocaleString("en-IN")}
+                        <td className="px-3.5 py-2.5 text-slate-600">
+                          {p.deliveryDate
+                            ? new Date(p.deliveryDate).toLocaleDateString("en-GB").replace(/\//g, "-")
+                            : "—"}
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-mono font-bold text-amber-700">
-                          ₹{Number(m.balance || 0).toLocaleString("en-IN")}
+                        <td className="px-3.5 py-2.5 font-bold text-amber-800">
+                          {p.podDate
+                            ? new Date(p.podDate).toLocaleDateString("en-GB").replace(/\//g, "-")
+                            : "—"}
                         </td>
                         <td className="px-3.5 py-2.5 text-center">
-                          <span
-                            className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              m.status === "settled"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {m.status === "settled"
-                              ? "Settled"
-                              : "Open / Pending"}
+                          <span className="inline-block rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold uppercase">
+                            {p.podStatus || "received"}
                           </span>
                         </td>
                       </tr>
@@ -1902,7 +1782,7 @@ export default function Dashboard() {
       )}
 
       {/* Loan & Vehicle EMI Alerts Banner */}
-      {alerts.some((a) => a.category === "loan") && (
+      {role !== "accountant" && alerts.some((a) => a.category === "loan") && (
         <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-white p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500 text-slate-950 font-black shadow-xs ring-2 ring-amber-400/40">
@@ -1955,20 +1835,37 @@ export default function Dashboard() {
         </div>
 
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          <button
-            onClick={() => router.push("/advance-memos")}
-            className="group flex flex-col items-start gap-1.5 rounded-xl border border-pink-200 bg-pink-50/50 p-3 transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100/60 cursor-pointer"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink-600 text-white font-bold shadow-xs">
-              <FileText className="h-4 w-4" />
-            </span>
-            <span className="font-extrabold text-xs text-slate-900">
-              + Advance Memo
-            </span>
-            <span className="text-[10px] text-pink-700 font-semibold">
-              Advance Voucher
-            </span>
-          </button>
+          {role === "accountant" ? (
+            <button
+              onClick={() => router.push("/pods")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-pink-200 bg-pink-50/50 p-3 transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink-600 text-white font-bold shadow-xs">
+                <FileCheck className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + P.O.D. Entry
+              </span>
+              <span className="text-[10px] text-pink-700 font-semibold">
+                Delivery &amp; Receipt
+              </span>
+            </button>
+          ) : (
+            <button
+              onClick={() => router.push("/advance-memos")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-pink-200 bg-pink-50/50 p-3 transition hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-pink-600 text-white font-bold shadow-xs">
+                <FileText className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + Advance Memo
+              </span>
+              <span className="text-[10px] text-pink-700 font-semibold">
+                Advance Voucher
+              </span>
+            </button>
+          )}
 
           {role === "accountant" ? (
             <button
@@ -2139,9 +2036,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Advance Memos */}
+        {/* Advance Memos (Super Admin) / P.O.D. (Accountant) */}
         <Link
-          href="/advance-memos"
+          href={role === "accountant" ? "/pods" : "/advance-memos"}
           className="flex items-center gap-3.5 rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-4 shadow-xs hover:border-amber-400 hover:shadow-md transition cursor-pointer"
         >
           <div className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 font-black shrink-0">
@@ -2149,13 +2046,15 @@ export default function Dashboard() {
           </div>
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-wider text-amber-900 truncate">
-              Advance Memos
+              {role === "accountant" ? "P.O.D. Tracking" : "Advance Memos"}
             </p>
             <p className="text-2xl font-black text-slate-950">
-              {num(d?.advanceMemos?.total || 0)}
+              {role === "accountant"
+                ? num(d?.trips?.delivered || 0)
+                : num(d?.advanceMemos?.total || 0)}
             </p>
             <p className="text-[10px] text-slate-500 truncate">
-              Trip Advance Records
+              {role === "accountant" ? "Delivery & Receipts" : "Trip Advance Records"}
             </p>
           </div>
         </Link>

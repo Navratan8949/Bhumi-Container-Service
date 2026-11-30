@@ -22,7 +22,11 @@ const router = express.Router();
 router.use(authMiddleware);
 
 // Basic operations
-router.post("/", roleMiddleware("super_admin", "admin", "manager"), createTyre);
+router.post(
+  "/",
+  roleMiddleware("super_admin", "admin", "manager", "accountant"),
+  createTyre,
+);
 
 router.get(
   "/",
@@ -38,7 +42,7 @@ router.get(
 
 router.put(
   "/:id",
-  roleMiddleware("super_admin", "admin", "manager"),
+  roleMiddleware("super_admin", "admin", "manager", "accountant"),
   updateTyre,
 );
 

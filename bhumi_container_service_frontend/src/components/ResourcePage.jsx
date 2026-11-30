@@ -4739,6 +4739,9 @@ _Thank you for choosing Bhumi Container Service!_`;
                     <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
                       ADV DATE
                     </th>
+                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-indigo-700 whitespace-nowrap text-right">
+                      EXPENSE
+                    </th>
                     <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-rose-700 whitespace-nowrap text-right">
                       BALANCE
                     </th>
@@ -4914,6 +4917,31 @@ _Thank you for choosing Bhumi Container Service!_`;
                         <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
                           {formatDate(row.advanceDate)}
                         </td>
+                        <td className="px-3 py-3 text-xs text-right whitespace-nowrap font-mono">
+                          {extraVal > 0 || cattingVal > 0 ? (
+                            <div>
+                              <span className="font-bold text-indigo-700">
+                                ₹ {(extraVal + cattingVal).toLocaleString("en-IN")}
+                              </span>
+                              {(row.extraExpenses?.length > 0 || cattingVal > 0) && (
+                                <div className="text-[10px] font-sans text-slate-500 mt-0.5">
+                                  {[
+                                    row.extraExpenses?.length > 0
+                                      ? `${row.extraExpenses.length} exp`
+                                      : "",
+                                    cattingVal > 0
+                                      ? `Catting: ₹${cattingVal.toLocaleString("en-IN")}`
+                                      : "",
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
                         <td className="px-3 py-3 text-xs font-black text-rose-600 text-right whitespace-nowrap font-mono">
                           ₹ {balVal.toLocaleString("en-IN")}
                         </td>
@@ -4958,6 +4986,9 @@ _Thank you for choosing Bhumi Container Service!_`;
                 </tbody>
               </table>
             ) : resource.key === "customer-invoices" ? (
+              (() => {
+                const isAccView = getStoredUser()?.role === "accountant";
+                return (
               <table className="min-w-full text-left">
                 <thead className="bg-rose-50/90 text-slate-800 border-b-2 border-rose-200/80">
                   <tr>
@@ -4971,46 +5002,56 @@ _Thank you for choosing Bhumi Container Service!_`;
                       TRIP NO
                     </th>
                     <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      LORRY NO
+                      {isAccView ? "GAADI NO" : "LORRY NO"}
                     </th>
                     <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
                       PARTY NAME
                     </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      SS
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      FROM
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      TO
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-amber-700 whitespace-nowrap text-right">
-                      RATE
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 whitespace-nowrap text-right">
-                      ADV
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      AC (BANK)
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      ADVANCE DATE
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap text-right">
-                      M.L
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap text-right">
-                      TDS
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 whitespace-nowrap text-right bg-emerald-50/50">
-                      BAL PAID
-                    </th>
-                    <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
-                      PAY DATE
-                    </th>
+                    {!isAccView && (
+                      <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                        SS
+                      </th>
+                    )}
+                    {isAccView ? (
+                      <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                        TRIP (FROM ➔ TO)
+                      </th>
+                    ) : (
+                      <>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                          FROM
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                          TO
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-amber-700 whitespace-nowrap text-right">
+                          RATE
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 whitespace-nowrap text-right">
+                          ADV
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                          AC (BANK)
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                          ADVANCE DATE
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap text-right">
+                          M.L
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap text-right">
+                          TDS
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 whitespace-nowrap text-right bg-emerald-50/50">
+                          BAL PAID
+                        </th>
+                        <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
+                          PAY DATE
+                        </th>
+                      </>
+                    )}
                     <th className="px-3 py-3.5 text-[11px] font-black uppercase tracking-wider text-rose-700 whitespace-nowrap text-right">
-                      BALANCE
+                      {isAccView ? "TOTAL BALANCE" : "BALANCE"}
                     </th>
                     <th className="px-3 py-3.5 text-center text-[11px] font-black uppercase tracking-wider text-slate-700 whitespace-nowrap">
                       STATUS
@@ -5104,77 +5145,89 @@ _Thank you for choosing Bhumi Container Service!_`;
                         <td className="px-3 py-3 text-xs font-bold text-slate-800 whitespace-nowrap">
                           {partyLabel}
                         </td>
-                        <td className="px-3 py-3 text-xs whitespace-nowrap">
-                          {row.containerSize ? (
-                            <span className="inline-block px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px]">
-                              {row.containerSize}
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
-                          {row.fromLocation || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
-                          {row.toLocation || "—"}
-                        </td>
-                        <td className="px-3 py-3 text-xs font-bold text-slate-900 text-right whitespace-nowrap font-mono">
-                          ₹ {rateVal.toLocaleString("en-IN")}
-                        </td>
-                        <td className="px-3 py-3 text-xs font-bold text-emerald-600 text-right whitespace-nowrap font-mono">
-                          ₹ {advVal.toLocaleString("en-IN")}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-700 font-semibold whitespace-nowrap">
-                          <div>{row.bankAccountName || "—"}</div>
-                          {(row.paymentMode || row.referenceNumber) && (
-                            <div className="text-[10px] font-mono font-medium text-slate-500 mt-0.5">
-                              {[
-                                row.paymentMode === "bank_transfer"
-                                  ? "Bank"
-                                  : row.paymentMode === "upi"
-                                    ? "UPI"
-                                    : row.paymentMode === "cash"
-                                      ? "Cash"
-                                      : row.paymentMode === "cheque"
-                                        ? "Cheque"
-                                        : row.paymentMode,
-                                row.referenceNumber,
-                              ]
-                                .filter(Boolean)
-                                .join(" • ")}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
-                          {formatDate(row.advanceDate)}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-600 text-right whitespace-nowrap font-mono">
-                          {mlVal ? `₹ ${mlVal.toLocaleString("en-IN")}` : "—"}
-                        </td>
-                        <td className="px-3 py-3 text-xs text-slate-600 text-right whitespace-nowrap font-mono">
-                          {tdsVal ? `₹ ${tdsVal.toLocaleString("en-IN")}` : "—"}
-                        </td>
-                        {/* BAL PAID (BALANCE RECEIVED FROM PARTY) */}
-                        <td className="px-3 py-3 text-xs font-bold text-emerald-700 text-right whitespace-nowrap font-mono bg-emerald-50/40">
-                          {paidBalVal > 0 ? (
-                            <span className="font-mono font-black text-emerald-700">
-                              ₹ {paidBalVal.toLocaleString("en-IN")}
-                            </span>
-                          ) : (
-                            <span className="text-slate-400 font-mono">—</span>
-                          )}
-                        </td>
-                        {/* PAY DATE */}
-                        <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
-                          {paidBalVal > 0 && row.paymentDate ? (
-                            <span className="font-semibold text-slate-800">
-                              {formatDate(row.paymentDate)}
-                            </span>
-                          ) : (
-                            <span className="text-slate-400">—</span>
-                          )}
-                        </td>
+                        {!isAccView && (
+                          <td className="px-3 py-3 text-xs whitespace-nowrap">
+                            {row.containerSize ? (
+                              <span className="inline-block px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-[11px]">
+                                {row.containerSize}
+                              </span>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                        )}
+                        {isAccView ? (
+                          <td className="px-3 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">
+                            {row.fromLocation || row.toLocation
+                              ? `${row.fromLocation || "—"} ➔ ${row.toLocation || "—"}`
+                              : "—"}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
+                              {row.fromLocation || "—"}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
+                              {row.toLocation || "—"}
+                            </td>
+                            <td className="px-3 py-3 text-xs font-bold text-slate-900 text-right whitespace-nowrap font-mono">
+                              ₹ {rateVal.toLocaleString("en-IN")}
+                            </td>
+                            <td className="px-3 py-3 text-xs font-bold text-emerald-600 text-right whitespace-nowrap font-mono">
+                              ₹ {advVal.toLocaleString("en-IN")}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-700 font-semibold whitespace-nowrap">
+                              <div>{row.bankAccountName || "—"}</div>
+                              {(row.paymentMode || row.referenceNumber) && (
+                                <div className="text-[10px] font-mono font-medium text-slate-500 mt-0.5">
+                                  {[
+                                    row.paymentMode === "bank_transfer"
+                                      ? "Bank"
+                                      : row.paymentMode === "upi"
+                                        ? "UPI"
+                                        : row.paymentMode === "cash"
+                                          ? "Cash"
+                                          : row.paymentMode === "cheque"
+                                            ? "Cheque"
+                                            : row.paymentMode,
+                                    row.referenceNumber,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
+                              {formatDate(row.advanceDate)}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-600 text-right whitespace-nowrap font-mono">
+                              {mlVal ? `₹ ${mlVal.toLocaleString("en-IN")}` : "—"}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-slate-600 text-right whitespace-nowrap font-mono">
+                              {tdsVal ? `₹ ${tdsVal.toLocaleString("en-IN")}` : "—"}
+                            </td>
+                            {/* BAL PAID (BALANCE RECEIVED FROM PARTY) */}
+                            <td className="px-3 py-3 text-xs font-bold text-emerald-700 text-right whitespace-nowrap font-mono bg-emerald-50/40">
+                              {paidBalVal > 0 ? (
+                                <span className="font-mono font-black text-emerald-700">
+                                  ₹ {paidBalVal.toLocaleString("en-IN")}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400 font-mono">—</span>
+                              )}
+                            </td>
+                            {/* PAY DATE */}
+                            <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
+                              {paidBalVal > 0 && row.paymentDate ? (
+                                <span className="font-semibold text-slate-800">
+                                  {formatDate(row.paymentDate)}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                          </>
+                        )}
                         {/* BALANCE DUE */}
                         <td className="px-3 py-3 text-xs font-black text-right whitespace-nowrap font-mono">
                           {balVal > 0 ? (
@@ -5244,6 +5297,8 @@ _Thank you for choosing Bhumi Container Service!_`;
                   })}
                 </tbody>
               </table>
+                );
+              })()
             ) : (
               <table className="min-w-full text-left">
                 <thead className="bg-rose-50/90 text-slate-800 border-b-2 border-rose-200/80">
