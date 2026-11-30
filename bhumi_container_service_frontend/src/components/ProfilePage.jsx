@@ -311,17 +311,19 @@ export default function ProfilePage() {
             <div className="flex flex-col sm:flex-row sm:items-end gap-5">
               {/* Profile Photo */}
               <div className="relative group shrink-0">
-                <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl border-4 border-white bg-slate-900 shadow-xl overflow-hidden flex items-center justify-center">
-                  {user.profileImage ? (
+                <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl border-4 border-white bg-slate-900 shadow-xl overflow-hidden flex items-center justify-center relative">
+                  <div className="grid h-full w-full place-items-center bg-gradient-to-br from-slate-900 to-indigo-950 text-amber-400 font-mono text-3xl font-black">
+                    {(user.name || "U").slice(0, 2).toUpperCase()}
+                  </div>
+                  {user.profileImage && (
                     <img
                       src={`${BASE_URL}${user.profileImage}`}
                       alt={user.name}
-                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center bg-gradient-to-br from-slate-900 to-indigo-950 text-amber-400 font-mono text-3xl font-black">
-                      {(user.name || "U").slice(0, 2).toUpperCase()}
-                    </div>
                   )}
                 </div>
                 <button
@@ -377,21 +379,9 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-
-            {/* Quick Access Badges */}
-            <div className="flex items-center gap-2">
-              <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
-                Clearance:{" "}
-                <b className="text-slate-950 font-black">
-                  {isDriver
-                    ? "Driver Field Operations"
-                    : "Level 5 (Full Depot)"}
-                </b>
-              </span>
-            </div>
           </div>
 
-          {/* Operational Details Grid */}
+          {/* Account Details Grid */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 shadow-2xs">
               <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
@@ -450,303 +440,14 @@ export default function ProfilePage() {
             <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 shadow-2xs">
               <div className="flex items-center justify-between text-slate-400 text-xs font-bold">
                 <span className="uppercase text-[10px] tracking-wider">
-                  Security & RBAC
+                  Role Access
                 </span>
                 <ShieldCheck className="h-4 w-4 text-purple-600" />
               </div>
               <p className="mt-1 font-bold text-slate-900 text-sm truncate">
-                Enterprise Multi-Tenant
+                {roleConfig.label}
               </p>
-              <p className="text-[10px] text-slate-500">
-                ISO/RTO Compliant Access
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Two Column Layout: Operational Authorizations & Central Operations Desk */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Column: Authorized Fleet Operations */}
-        <div className="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-50 text-indigo-700 font-bold">
-                <Shield className="h-4 w-4" />
-              </span>
-              <div>
-                <h3 className="text-sm font-black text-slate-950 uppercase tracking-wider">
-                  {isDriver
-                    ? "Commercial Driver Field Authorizations"
-                    : "Authorized Fleet Clearances & Operations"}
-                </h3>
-                <p className="text-[11px] text-slate-500">
-                  {isDriver
-                    ? "Assigned operational duties & highway transit tasks"
-                    : `Permissions provisioned under ${activeCompany?.name || "Operating Transport Company"} RBAC matrix`}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {isDriver ? (
-            <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Assigned Highway Transit
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Operate allocated commercial fleet vehicles on assigned
-                    routes
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Trip Journey Controls
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Start journey dispatch & mark destination delivery arrival
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Odometer & Transit Logs
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Record starting and ending vehicle odometer readings
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    24x7 Central Operations Support
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Direct access to central fleet operations & dispatch desk
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Fleet Dispatch & Control
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Authorize vehicles & assign long-haul highway drivers
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Trip Operations Desk
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Manage, track & dispatch highway trips
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Fuel Slips & Diesel Slips
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Sanction petrol pump vouchers & fuel quantities
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Trip Advances & Allowances
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Issue road expense advances & manage salary recovery
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Compliance & RTO Expiries
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Permit, National Fitness & Insurance monitoring
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-900 block">
-                    Freight Billing & Ledgers
-                  </span>
-                  <span className="text-[11px] text-slate-500">
-                    Issue customer tax invoices & reconcile customer receipts
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Direct Quick Launch Bar */}
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
-              Direct Jump:
-            </span>
-            {isDriver ? (
-              <>
-                <Link
-                  href="/trips"
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 transition"
-                >
-                  <Truck className="h-3 w-3 text-emerald-600" /> My Assigned
-                  Trips
-                </Link>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 transition"
-                >
-                  <Activity className="h-3 w-3 text-indigo-600" /> Driver
-                  Dashboard
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 transition"
-                >
-                  <Activity className="h-3 w-3 text-indigo-600" /> Dispatch
-                  Tower
-                </Link>
-                <Link
-                  href="/trips"
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 transition"
-                >
-                  <Truck className="h-3 w-3 text-emerald-600" /> Live Trips
-                </Link>
-                <Link
-                  href="/customer-invoices"
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-800 transition"
-                >
-                  <Receipt className="h-3 w-3 text-purple-600" /> Party Account
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Central Operations Desk & Regional Helpdesk */}
-        <div className="lg:col-span-5 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-50 text-amber-700 font-bold">
-              <Headphones className="h-4 w-4" />
-            </span>
-            <div>
-              <h3 className="text-sm font-black text-slate-950 uppercase tracking-wider">
-                Central Operations & Highway Desk
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Emergency escalation & central transit support
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-white p-4 space-y-3 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-extrabold text-indigo-950 flex items-center gap-1.5">
-                <Radio className="h-4 w-4 text-indigo-600 animate-pulse" />
-                24x7 Highway Emergency Desk
-              </span>
-              <span className="rounded bg-indigo-600 text-white font-mono font-bold px-1.5 py-0.5 text-[10px]">
-                LIVE DESK
-              </span>
-            </div>
-            <p className="text-slate-600 leading-relaxed text-[11px]">
-              For highway vehicle breakdown, RTO escort assistance, FASTag toll
-              balance issues, or destination gate entry clearance:
-            </p>
-            <div className="flex flex-col gap-1.5 pt-1">
-              {activeCompany?.phone ? (
-                <a
-                  href={`tel:${activeCompany.phone}`}
-                  className="inline-flex items-center gap-2 font-mono text-sm font-black text-indigo-950 hover:text-indigo-700"
-                >
-                  <Phone className="h-4 w-4 text-emerald-600" />
-                  {activeCompany.phone}
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-2 font-mono text-sm font-medium text-slate-500">
-                  <Phone className="h-4 w-4 text-slate-400" />—
-                </span>
-              )}
-              <span className="text-[11px] text-slate-500 font-medium">
-                Email: {activeCompany?.email || "—"}
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-2 text-xs">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-              Regional Transit Hubs
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5">
-                <p className="font-bold text-slate-900">
-                  {activeCompany?.city
-                    ? `${activeCompany.city} Central Hub`
-                    : "Central Operations Hub"}
-                </p>
-                <p className="text-slate-500 text-[10px]">
-                  {activeCompany?.city
-                    ? `${activeCompany.city} (Head Yard)`
-                    : "Main Transit Yard"}
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5">
-                <p className="font-bold text-slate-900">Bangalore Logistics Hub</p>
-                <p className="text-slate-500 text-[10px]">
-                  Whitefield & Hosur Belt (K.A.)
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5">
-                <p className="font-bold text-slate-900">Sri City SEZ Hub</p>
-                <p className="text-slate-500 text-[10px]">
-                  Tada SEZ Corridor (A.P.)
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5">
-                <p className="font-bold text-slate-900">Nhava Sheva (JNPT) Hub</p>
-                <p className="text-slate-500 text-[10px]">Navi Mumbai Port Corridor (M.H.)</p>
-              </div>
+              <p className="text-[10px] text-slate-500">Active Account</p>
             </div>
           </div>
         </div>
