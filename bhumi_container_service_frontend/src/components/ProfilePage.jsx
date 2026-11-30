@@ -57,6 +57,7 @@ export default function ProfilePage() {
 
   const [editModal, setEditModal] = useState(false);
   const [passModal, setPassModal] = useState(false);
+  const [imgBroken, setImgBroken] = useState(false);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -315,13 +316,11 @@ export default function ProfilePage() {
                   <div className="grid h-full w-full place-items-center bg-gradient-to-br from-slate-900 to-indigo-950 text-amber-400 font-mono text-3xl font-black">
                     {(user.name || "U").slice(0, 2).toUpperCase()}
                   </div>
-                  {user.profileImage && (
+                  {user.profileImage && !imgBroken && (
                     <img
                       src={`${BASE_URL}${user.profileImage}`}
                       alt={user.name}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
+                      onError={() => setImgBroken(true)}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                   )}
@@ -478,10 +477,11 @@ export default function ProfilePage() {
           {/* Photo & Details */}
           <div className="mt-4 text-center">
             <div className="mx-auto h-24 w-24 rounded-full border-4 border-slate-900 overflow-hidden bg-slate-100 flex items-center justify-center">
-              {user.profileImage ? (
+              {user.profileImage && !imgBroken ? (
                 <img
                   src={`${BASE_URL}${user.profileImage}`}
                   alt={user.name}
+                  onError={() => setImgBroken(true)}
                   className="h-full w-full object-cover"
                 />
               ) : (
