@@ -5025,6 +5025,40 @@ export default function TripsPage() {
                     />
                   </label>
 
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Lorry Payment Mode
+                    </span>
+                    <select
+                      value={form.lorryPaymentMode || ""}
+                      onChange={(e) =>
+                        setForm({ ...form, lorryPaymentMode: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer"
+                    >
+                      <option value="">-- Select Mode --</option>
+                      <option value="bank_transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
+                      <option value="upi">UPI / QR</option>
+                      <option value="cash">Cash</option>
+                      <option value="cheque">Cheque</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      UTR / Transaction No
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="e.g. UTR123456789 / Cheque No"
+                      value={form.lorryReferenceNumber || ""}
+                      onChange={(e) =>
+                        setForm({ ...form, lorryReferenceNumber: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-mono font-medium text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </label>
+
                   {/* Row 3: Lorry Extra Expenses (Spans all 3 columns so multiple expenses fill horizontal space) */}
                   <div className="col-span-full">
                     <ExpenseBreakdownEditor
@@ -5346,6 +5380,40 @@ export default function TripsPage() {
                         setForm({ ...form, balanceRevDate: e.target.value })
                       }
                       className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    />
+                  </label>
+
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Party Payment Mode
+                    </span>
+                    <select
+                      value={form.partyPaymentMode || ""}
+                      onChange={(e) =>
+                        setForm({ ...form, partyPaymentMode: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer"
+                    >
+                      <option value="">-- Select Mode --</option>
+                      <option value="bank_transfer">Bank Transfer (NEFT / RTGS / IMPS)</option>
+                      <option value="upi">UPI / QR</option>
+                      <option value="cash">Cash</option>
+                      <option value="cheque">Cheque</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      UTR / Transaction No
+                    </span>
+                    <input
+                      type="text"
+                      placeholder="e.g. UTR123456789 / Cheque No"
+                      value={form.partyReferenceNumber || ""}
+                      onChange={(e) =>
+                        setForm({ ...form, partyReferenceNumber: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-mono font-medium text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                     />
                   </label>
 

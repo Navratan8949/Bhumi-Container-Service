@@ -1942,11 +1942,15 @@ export default function Dashboard() {
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-indigo-600" />
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-800">
-              Operations Launchpad • Fast Actions
+              {role === "accountant"
+                ? "Accounts Launchpad • Fast Actions"
+                : "Operations Launchpad • Fast Actions"}
             </h2>
           </div>
           <span className="text-[11px] text-slate-400 font-medium">
-            1-Click Dispatch, Fleet & Vehicle Controls
+            {role === "accountant"
+              ? "1-Click Billing, Settlement & Expense Controls"
+              : "1-Click Dispatch, Fleet & Vehicle Controls"}
           </span>
         </div>
 
@@ -1966,20 +1970,37 @@ export default function Dashboard() {
             </span>
           </button>
 
-          <button
-            onClick={() => router.push("/trips?autoOpenAdd=true")}
-            className="group flex flex-col items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/50 p-3 transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-100/60 cursor-pointer"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500 text-slate-950 font-bold shadow-xs">
-              <Truck className="h-4 w-4" />
-            </span>
-            <span className="font-extrabold text-xs text-slate-900">
-              + Trip (Total Lorry)
-            </span>
-            <span className="text-[10px] text-slate-500 font-semibold">
-              Trip Dispatch
-            </span>
-          </button>
+          {role === "accountant" ? (
+            <button
+              onClick={() => router.push("/office-expenses?autoOpenAdd=true")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/50 p-3 transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500 text-slate-950 font-bold shadow-xs">
+                <Receipt className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + Office Expense
+              </span>
+              <span className="text-[10px] text-amber-800 font-semibold">
+                Staff &amp; Admin Bills
+              </span>
+            </button>
+          ) : (
+            <button
+              onClick={() => router.push("/trips?autoOpenAdd=true")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50/50 p-3 transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500 text-slate-950 font-bold shadow-xs">
+                <Truck className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + Trip (Total Lorry)
+              </span>
+              <span className="text-[10px] text-slate-500 font-semibold">
+                Trip Dispatch
+              </span>
+            </button>
+          )}
 
           <button
             onClick={() =>
@@ -2028,20 +2049,37 @@ export default function Dashboard() {
             </span>
           </button>
 
-          <button
-            onClick={() => router.push("/fuels?autoOpenAdd=true")}
-            className="group flex flex-col items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 p-3 transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-100/60 cursor-pointer"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-rose-600 text-white font-bold shadow-xs">
-              <Fuel className="h-4 w-4" />
-            </span>
-            <span className="font-extrabold text-xs text-slate-900">
-              + Fuel Entry
-            </span>
-            <span className="text-[10px] text-slate-500 font-semibold">
-              Diesel &amp; FASTag
-            </span>
-          </button>
+          {role === "accountant" ? (
+            <button
+              onClick={() => router.push("/expenses?autoOpenAdd=true")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 p-3 transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-rose-600 text-white font-bold shadow-xs">
+                <BadgeIndianRupee className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + Driver Expense
+              </span>
+              <span className="text-[10px] text-rose-700 font-semibold">
+                Bhatta, Toll &amp; Misc
+              </span>
+            </button>
+          ) : (
+            <button
+              onClick={() => router.push("/fuels?autoOpenAdd=true")}
+              className="group flex flex-col items-start gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 p-3 transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-100/60 cursor-pointer"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-rose-600 text-white font-bold shadow-xs">
+                <Fuel className="h-4 w-4" />
+              </span>
+              <span className="font-extrabold text-xs text-slate-900">
+                + Fuel Entry
+              </span>
+              <span className="text-[10px] text-slate-500 font-semibold">
+                Diesel &amp; FASTag
+              </span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -2969,12 +3007,14 @@ export default function Dashboard() {
             <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-slate-700">
               Showing: {Math.min(6, filteredActiveTrips.length)} Trips
             </span>
-            <Link
-              href="/trips"
-              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
-            >
-              View All Trips <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            {role !== "accountant" && (
+              <Link
+                href="/trips"
+                className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
+              >
+                View All Trips <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
         </div>
 
@@ -2989,7 +3029,13 @@ export default function Dashboard() {
                 : "No active highway trips at the moment"}
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              Click <b>+ Dispatch Trip</b> above to dispatch vehicles on route.
+              {role === "accountant" ? (
+                "Active highway trips dispatched by operations will appear here."
+              ) : (
+                <>
+                  Click <b>+ Dispatch Trip</b> above to dispatch vehicles on route.
+                </>
+              )}
             </p>
           </div>
         ) : (
@@ -3144,57 +3190,59 @@ export default function Dashboard() {
                     </div>
                   </div>
 
-                  {/* Fast Action Buttons Footer */}
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
-                    {st === "dispatched" && (
+                  {/* Fast Action Buttons Footer (Operations / Super Admin only) */}
+                  {role !== "accountant" && (
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                      {st === "dispatched" && (
+                        <button
+                          onClick={() =>
+                            actOnTrip(startTrip, trip._id, "started")
+                          }
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow-xs hover:bg-amber-400 transition"
+                        >
+                          <Play className="h-3 w-3 fill-current" />
+                          Start Trip
+                        </button>
+                      )}
+
+                      {st === "in_transit" && (
+                        <button
+                          onClick={() =>
+                            actOnTrip(deliverTrip, trip._id, "delivered")
+                          }
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-amber-700 transition"
+                        >
+                          <PackageCheck className="h-3 w-3" />
+                          Mark Delivered
+                        </button>
+                      )}
+
+                      {/* Diesel Slip Link */}
                       <button
-                        onClick={() =>
-                          actOnTrip(startTrip, trip._id, "started")
-                        }
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow-xs hover:bg-amber-400 transition"
+                        onClick={() => router.push(`/fuels?autoOpenAdd=true`)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                        title="Add Diesel Voucher"
                       >
-                        <Play className="h-3 w-3 fill-current" />
-                        Start Trip
+                        <Fuel className="h-3 w-3 text-slate-400" />
+                        Fuel
                       </button>
-                    )}
 
-                    {st === "in_transit" && (
-                      <button
-                        onClick={() =>
-                          actOnTrip(deliverTrip, trip._id, "delivered")
-                        }
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-amber-700 transition"
+                      <Link
+                        href="/trips"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 transition"
+                        title="Open Trip Details"
                       >
-                        <PackageCheck className="h-3 w-3" />
-                        Mark Delivered
-                      </button>
-                    )}
-
-                    {/* Diesel Slip Link */}
-                    <button
-                      onClick={() => router.push(`/fuels?autoOpenAdd=true`)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
-                      title="Add Diesel Voucher"
-                    >
-                      <Fuel className="h-3 w-3 text-slate-400" />
-                      Fuel
-                    </button>
-
-                    <Link
-                      href="/trips"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 transition"
-                      title="Open Trip Details"
-                    >
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         )}
 
-        {filteredActiveTrips.length > 6 && (
+        {filteredActiveTrips.length > 6 && role !== "accountant" && (
           <div className="mt-5 border-t border-slate-100 pt-4 text-center">
             <Link
               href="/trips"

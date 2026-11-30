@@ -238,6 +238,8 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
           grandTotal: pRate + extra,
           paidAmount: revAmt,
           paymentDate: revDate,
+          paymentMode: trip.partyPaymentMode || "",
+          referenceNumber: trip.partyReferenceNumber || "",
           outstandingAmount: debitDue,
           paymentStatus: pStatus,
           status: "issued",
@@ -267,6 +269,8 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
         inv.grandTotal = pRate + extra;
         inv.paidAmount = revAmt;
         inv.paymentDate = revDate;
+        if (trip.partyPaymentMode) inv.paymentMode = trip.partyPaymentMode;
+        if (trip.partyReferenceNumber) inv.referenceNumber = trip.partyReferenceNumber;
         inv.outstandingAmount = debitDue;
         inv.paymentStatus = pStatus;
         await inv.save();
@@ -359,6 +363,8 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
           taxableAmount: hireRate + lorryExtra,
           grandTotal: hireRate + lorryExtra,
           paidAmount: paidAmt,
+          paymentMode: trip.lorryPaymentMode || "",
+          referenceNumber: trip.lorryReferenceNumber || "",
           outstandingAmount: outstanding,
           paymentStatus,
           status: "issued",
@@ -391,6 +397,8 @@ const syncTripToCustomerInvoiceAndVendorBill = async (trip) => {
         vb.taxableAmount = hireRate + lorryExtra;
         vb.grandTotal = hireRate + lorryExtra;
         vb.paidAmount = paidAmt;
+        if (trip.lorryPaymentMode) vb.paymentMode = trip.lorryPaymentMode;
+        if (trip.lorryReferenceNumber) vb.referenceNumber = trip.lorryReferenceNumber;
         vb.outstandingAmount = outstanding;
         vb.paymentStatus = paymentStatus;
         await vb.save();
@@ -675,6 +683,10 @@ const createTrip = async (req, res) => {
       })(),
       podDate: (podDate || "").toString().trim(),
       podStatus: (podStatus || "pending").toString().trim(),
+      lorryPaymentMode: (req.body.lorryPaymentMode || "").toString().trim(),
+      lorryReferenceNumber: (req.body.lorryReferenceNumber || "").toString().trim(),
+      partyPaymentMode: (req.body.partyPaymentMode || "").toString().trim(),
+      partyReferenceNumber: (req.body.partyReferenceNumber || "").toString().trim(),
       remarks: (remarks || "").toString().trim(),
       truckNumber: (req.body.truckNumber || vehicleDriverResult?.vehicle?.vehicleNumber || "").toString().trim().toUpperCase(),
       driverName: (req.body.driverName || vehicleDriverResult?.driver?.name || "").toString().trim(),
@@ -1131,6 +1143,10 @@ const updateTrip = async (req, res) => {
     }
     if (req.body.balanceRevAmount !== undefined) trip.balanceRevAmount = Number(req.body.balanceRevAmount) || 0;
     if (req.body.balanceRevDate !== undefined) trip.balanceRevDate = parseDate(req.body.balanceRevDate);
+    if (req.body.lorryPaymentMode !== undefined) trip.lorryPaymentMode = (req.body.lorryPaymentMode || "").toString().trim();
+    if (req.body.lorryReferenceNumber !== undefined) trip.lorryReferenceNumber = (req.body.lorryReferenceNumber || "").toString().trim();
+    if (req.body.partyPaymentMode !== undefined) trip.partyPaymentMode = (req.body.partyPaymentMode || "").toString().trim();
+    if (req.body.partyReferenceNumber !== undefined) trip.partyReferenceNumber = (req.body.partyReferenceNumber || "").toString().trim();
     if (req.body.debit !== undefined) {
       trip.debit = Number(req.body.debit) || 0;
     } else {

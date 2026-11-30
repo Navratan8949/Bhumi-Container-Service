@@ -29,6 +29,7 @@ import {
   IndianRupeeIcon,
 } from "lucide-react";
 import api from "@/src/services/api";
+import { getStoredUser } from "@/src/lib/auth";
 import { toast } from "sonner";
 import SearchableSelect from "./SearchableSelect";
 import AdvanceMemoPrintModal from "./AdvanceMemoPrintModal";
@@ -38,6 +39,7 @@ import { exportToExcelProfessional } from "@/src/lib/excelExport";
 export default function AdvanceMemoPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isAccountant = getStoredUser()?.role === "accountant";
   const [memos, setMemos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(() => searchParams?.get("search") || "");
@@ -1326,40 +1328,42 @@ _Please check all documents and chassis/engine details upon loading._`;
                             </button>
                           )}
 
-                          {/* Create Trip */}
-                          {m.status === "pending" ? (
-                            <button
-                              onClick={() => handleCreateTripFromMemo(m)}
-                              title="Open Trip form with Memo details autofilled"
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-600/40 px-2.5 py-1 text-slate-950 transition cursor-pointer shadow-xs font-bold"
-                            >
-                              <Truck className="h-3.5 w-3.5 fill-current" />
-                              <span className="text-[10px] font-black uppercase">
-                                Create Trip
-                              </span>
-                            </button>
-                          ) : (
-                            (() => {
-                              const linkedTrip = trips.find(
-                                (t) =>
-                                  (m.tripId && String(t._id || t.id) === String(typeof m.tripId === "object" ? m.tripId?._id : m.tripId)) ||
-                                  (m.memoNumber && String(t.advanceMemoNumber) === String(m.memoNumber)) ||
-                                  (t.tripNumber && (t.tripNumber === m.tripNumber || t.tripNumber === m.memoNumber))
-                              );
-                              const searchTarget = linkedTrip?.tripNumber || m.tripNumber || m.memoNumber || m.partyName || "";
-                              return (
-                                <Link
-                                  href={`/trips?search=${encodeURIComponent(searchTarget)}`}
-                                  title="View Live Trip in Trips Register (Sheet 1)"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-300 px-2 py-1 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
-                                >
-                                  <Route className="h-3.5 w-3.5 text-emerald-600" />
-                                  <span className="text-[10px] font-black uppercase">
-                                    View Trip ➔
-                                  </span>
-                                </Link>
-                              );
-                            })()
+                          {/* Create Trip (Operations / Super Admin only — hidden for Accountant) */}
+                          {!isAccountant && (
+                            m.status === "pending" ? (
+                              <button
+                                onClick={() => handleCreateTripFromMemo(m)}
+                                title="Open Trip form with Memo details autofilled"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-600/40 px-2.5 py-1 text-slate-950 transition cursor-pointer shadow-xs font-bold"
+                              >
+                                <Truck className="h-3.5 w-3.5 fill-current" />
+                                <span className="text-[10px] font-black uppercase">
+                                  Create Trip
+                                </span>
+                              </button>
+                            ) : (
+                              (() => {
+                                const linkedTrip = trips.find(
+                                  (t) =>
+                                    (m.tripId && String(t._id || t.id) === String(typeof m.tripId === "object" ? m.tripId?._id : m.tripId)) ||
+                                    (m.memoNumber && String(t.advanceMemoNumber) === String(m.memoNumber)) ||
+                                    (t.tripNumber && (t.tripNumber === m.tripNumber || t.tripNumber === m.memoNumber))
+                                );
+                                const searchTarget = linkedTrip?.tripNumber || m.tripNumber || m.memoNumber || m.partyName || "";
+                                return (
+                                  <Link
+                                    href={`/trips?search=${encodeURIComponent(searchTarget)}`}
+                                    title="View Live Trip in Trips Register (Sheet 1)"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-300 px-2 py-1 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+                                  >
+                                    <Route className="h-3.5 w-3.5 text-emerald-600" />
+                                    <span className="text-[10px] font-black uppercase">
+                                      View Trip ➔
+                                    </span>
+                                  </Link>
+                                );
+                              })()
+                            )
                           )}
 
                           {/* Edit */}
@@ -1371,14 +1375,16 @@ _Please check all documents and chassis/engine details upon loading._`;
                             <Edit2 className="h-3.5 w-3.5" />
                           </button>
 
-                          {/* Delete */}
-                          <button
-                            onClick={() => handleDelete(m._id, m.memoNumber)}
-                            title="Delete Memo"
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          {/* Delete (Super Admin / Operations only — backend restricts Accountant from deleting) */}
+                          {!isAccountant && (
+                            <button
+                              onClick={() => handleDelete(m._id, m.memoNumber)}
+                              title="Delete Memo"
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

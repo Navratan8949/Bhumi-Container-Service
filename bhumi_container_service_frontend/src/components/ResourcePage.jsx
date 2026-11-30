@@ -715,6 +715,34 @@ function formatValue(
     );
   }
 
+  // Payment Mode Badge
+  if (lowerName === "paymentmode") {
+    const raw = String(value || "").toLowerCase();
+    const modeMap = {
+      bank_transfer: "Bank Transfer (NEFT / RTGS / IMPS)",
+      upi: "UPI / QR",
+      cash: "Cash",
+      cheque: "Cheque",
+    };
+    const labelText = modeMap[raw] || strLabel;
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50/90 px-2.5 py-0.5 text-xs font-bold text-blue-900 shadow-2xs capitalize">
+        <LucideIcons.CreditCard className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+        {labelText}
+      </span>
+    );
+  }
+
+  // UTR / Transaction Reference Number Badge
+  if (lowerName === "referencenumber") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-900 shadow-2xs">
+        <LucideIcons.Hash className="h-3 w-3 text-slate-600 shrink-0" />
+        {strLabel}
+      </span>
+    );
+  }
+
   // Commercial Driver & Fleet Crew Role Badges
   if (lowerName === "employeetype" || lowerName === "rolecategory") {
     const raw = String(strLabel).toLowerCase();
@@ -4862,7 +4890,26 @@ _Thank you for choosing Bhumi Container Service!_`;
                           ₹ {rateVal.toLocaleString("en-IN")}
                         </td>
                         <td className="px-3 py-3 text-xs font-bold text-emerald-600 text-right whitespace-nowrap font-mono">
-                          ₹ {advVal.toLocaleString("en-IN")}
+                          <div>₹ {advVal.toLocaleString("en-IN")}</div>
+                          {(row.advanceBank || row.paymentMode || row.referenceNumber) && (
+                            <div className="text-[10px] font-sans font-semibold text-slate-500 mt-0.5">
+                              {[
+                                row.advanceBank,
+                                row.paymentMode === "bank_transfer"
+                                  ? "Bank"
+                                  : row.paymentMode === "upi"
+                                    ? "UPI"
+                                    : row.paymentMode === "cash"
+                                      ? "Cash"
+                                      : row.paymentMode === "cheque"
+                                        ? "Cheque"
+                                        : row.paymentMode,
+                                row.referenceNumber,
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </div>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
                           {formatDate(row.advanceDate)}
@@ -5079,7 +5126,25 @@ _Thank you for choosing Bhumi Container Service!_`;
                           ₹ {advVal.toLocaleString("en-IN")}
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-700 font-semibold whitespace-nowrap">
-                          {row.bankAccountName || "—"}
+                          <div>{row.bankAccountName || "—"}</div>
+                          {(row.paymentMode || row.referenceNumber) && (
+                            <div className="text-[10px] font-mono font-medium text-slate-500 mt-0.5">
+                              {[
+                                row.paymentMode === "bank_transfer"
+                                  ? "Bank"
+                                  : row.paymentMode === "upi"
+                                    ? "UPI"
+                                    : row.paymentMode === "cash"
+                                      ? "Cash"
+                                      : row.paymentMode === "cheque"
+                                        ? "Cheque"
+                                        : row.paymentMode,
+                                row.referenceNumber,
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </div>
+                          )}
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-600 whitespace-nowrap">
                           {formatDate(row.advanceDate)}

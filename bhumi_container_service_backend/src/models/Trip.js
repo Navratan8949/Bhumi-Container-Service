@@ -340,6 +340,30 @@ const tripSchema = new mongoose.Schema(
       default: null,
     },
 
+    lorryPaymentMode: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    lorryReferenceNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    partyPaymentMode: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    partyReferenceNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     debit: {
       type: Number,
       default: 0,

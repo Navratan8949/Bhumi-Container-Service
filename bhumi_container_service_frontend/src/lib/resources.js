@@ -102,8 +102,13 @@ export const resources = {
           },
         ],
         { required: true },
+        { required: true, defaultValue: "accountant" },
       ),
       ref("companyId", "Company", "companies"),
+      ref("companyId", "Company", "companies", {
+        disabled: true,
+        helperText: "Fixed to Bhumi Container Service",
+      }),
       status(),
     ],
     searchKeys: ["name", "email", "role", "phone"],
@@ -272,13 +277,12 @@ export const resources = {
       f("currentOdometer", "Current Odometer (KM)", "number", {
         placeholder: "e.g. 45000",
       }),
-      select("fuelType", "Fuel Type", [
-        "Diesel",
-        "Petrol",
-        "CNG",
-        "Electric",
-        "Other",
-      ], { defaultValue: "Diesel" }),
+      select(
+        "fuelType",
+        "Fuel Type",
+        ["Diesel", "Petrol", "CNG", "Electric", "Other"],
+        { defaultValue: "Diesel" },
+      ),
       f("ownerName", "Owner Name", "text", { placeholder: "Owner Name" }),
       f("chassisNumber", "Chassis Number", "text", {
         placeholder: "Chassis Number",
@@ -354,7 +358,13 @@ export const resources = {
       "brokerName",
       "ownerPhone",
     ],
-    filterKeys: ["ownerType", "vehicleType", "containerSize", "fuelType", "status"],
+    filterKeys: [
+      "ownerType",
+      "vehicleType",
+      "containerSize",
+      "fuelType",
+      "status",
+    ],
     roles: roles.read,
     canCreate: roles.write,
     canEdit: roles.write,
@@ -725,9 +735,30 @@ export const resources = {
       f("advanceReceived", "PARRTY ADVANCE (₹)", "number", {
         helperText: "Advance freight received from customer",
       }),
-      f("bankAccountName", "BANK", "text", {
-        placeholder: "e.g. AXIS, PNB, UNION",
-        helperText: "Bank where customer payment was deposited",
+      f("bankAccountName", "BANK NAME", "text", {
+        placeholder: "e.g. HDFC, AXIS, PNB, ICICI",
+        helperText: "Bank name if paid via Bank / UPI / Cheque",
+      }),
+      select(
+        "paymentMode",
+        "PAYMENT MODE",
+        [
+          {
+            label: "Bank Transfer (NEFT / RTGS / IMPS)",
+            value: "bank_transfer",
+          },
+          { label: "UPI / QR", value: "upi" },
+          { label: "Cash", value: "cash" },
+          { label: "Cheque", value: "cheque" },
+        ],
+        {
+          placeholder: "Select Cash / Bank / UPI / Cheque...",
+          helperText: "How customer paid (Cash, Bank Transfer, UPI, or Cheque)",
+        },
+      ),
+      f("referenceNumber", "UTR / TRANSACTION NO", "text", {
+        placeholder: "e.g. UTR123456789 / Cheque No",
+        helperText: "UTR, Transaction ID, or Cheque Number (if Bank/UPI)",
       }),
       f("advanceDate", "PARRTY ADV DATE", "date"),
       f("munshiyanaML", "DEBIT MAMUL (₹)", "number", {
@@ -740,7 +771,8 @@ export const resources = {
       }),
       f("otherCharges", "EXTRA EXP (₹)", "number", {
         placeholder: "0",
-        helperText: "Extra expenses billed to customer (Detention, Halting, Labour)",
+        helperText:
+          "Extra expenses billed to customer (Detention, Halting, Labour)",
       }),
       f("paidAmount", "BALANCE REV AMOUNT (₹)", "number", {
         placeholder: "0",
@@ -848,6 +880,27 @@ export const resources = {
       }),
       f("balDate", "BAL DATE", "date", {
         helperText: "Date when Lorry Balance was paid",
+      }),
+      select(
+        "paymentMode",
+        "PAYMENT MODE",
+        [
+          {
+            label: "Bank Transfer (NEFT / RTGS / IMPS)",
+            value: "bank_transfer",
+          },
+          { label: "UPI / QR", value: "upi" },
+          { label: "Cash", value: "cash" },
+          { label: "Cheque", value: "cheque" },
+        ],
+        {
+          placeholder: "Select Cash / Bank / UPI / Cheque...",
+          helperText: "How lorry payment was made (Cash, Bank, UPI, or Cheque)",
+        },
+      ),
+      f("referenceNumber", "UTR / TRANSACTION NO", "text", {
+        placeholder: "e.g. UTR123456789 / Cheque No",
+        helperText: "UTR, Transaction ID, or Cheque Number (if Bank/UPI)",
       }),
       f("advanceDiesel", "ADV DIESEL (₹)", "number", {
         placeholder: "0",

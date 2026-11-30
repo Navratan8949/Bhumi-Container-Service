@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import * as Icons from "lucide-react";
 import { toast } from "sonner";
-import { useActiveCompany } from "@/src/lib/auth";
+import { getStoredUser, useActiveCompany } from "@/src/lib/auth";
 import {
   getCustomers,
   getCustomerById,
@@ -40,6 +40,7 @@ const INDIAN_STATES = [
 
 export default function CustomerMasterPage() {
   const activeCompany = useActiveCompany();
+  const isAccountant = getStoredUser()?.role === "accountant";
   const [customers, setCustomers] = useState([]);
   const [stats, setStats] = useState({
     totalCustomers: 0,
@@ -761,15 +762,17 @@ export default function CustomerMasterPage() {
                             <span>Edit</span>
                           </button>
 
-                          {/* Delete Customer */}
-                          <button
-                            type="button"
-                            onClick={() => setDeleteConfirmCustomer(cust)}
-                            title="Delete Customer"
-                            className="inline-flex items-center justify-center h-6 w-6 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                          >
-                            <Icons.Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          {/* Delete Customer (Restricted for Accountant) */}
+                          {!isAccountant && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteConfirmCustomer(cust)}
+                              title="Delete Customer"
+                              className="inline-flex items-center justify-center h-6 w-6 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                            >
+                              <Icons.Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
