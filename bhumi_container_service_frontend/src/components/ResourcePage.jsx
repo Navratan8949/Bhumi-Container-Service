@@ -1890,9 +1890,14 @@ _Thank you for choosing Bhumi Container Service!_`;
     }
   };
   const remove = async (row) => {
+    const targetId = typeof row === "string" ? row : idOf(row);
+    if (!targetId) {
+      toast.error("Record ID not found");
+      return;
+    }
     if (!window.confirm(`Delete this ${resource.singular}?`)) return;
     try {
-      await api.delete(`${resource.endpoint}/${idOf(row)}`);
+      await api.delete(`${resource.endpoint}/${targetId}`);
       toast.success("Record deleted");
       await load();
     } catch (e) {
@@ -4177,7 +4182,7 @@ _Thank you for choosing Bhumi Container Service!_`;
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => remove(idOf(row))}
+                                onClick={() => remove(row)}
                                 className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                 title="Delete"
                               >
@@ -4333,7 +4338,7 @@ _Thank you for choosing Bhumi Container Service!_`;
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => remove(idOf(row))}
+                                onClick={() => remove(row)}
                                 className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                 title="Delete"
                               >
@@ -4682,7 +4687,7 @@ _Thank you for choosing Bhumi Container Service!_`;
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => remove(idOf(row))}
+                                onClick={() => remove(row)}
                                 className="rounded-lg p-1 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                 title="Delete"
                               >
@@ -4971,7 +4976,7 @@ _Thank you for choosing Bhumi Container Service!_`;
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => remove(idOf(row))}
+                                onClick={() => remove(row)}
                                 className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                 title="Delete"
                               >
@@ -5283,7 +5288,7 @@ _Thank you for choosing Bhumi Container Service!_`;
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => remove(idOf(row))}
+                                onClick={() => remove(row)}
                                 className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                 title="Delete"
                               >
