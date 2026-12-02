@@ -25,7 +25,7 @@ import SearchableSelect from "./SearchableSelect";
 import { exportToExcelProfessional } from "@/src/lib/excelExport";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
   "http://localhost:8000";
 
 function formatToDDMMYYYY(val) {

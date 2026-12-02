@@ -3478,7 +3478,7 @@ export default function TripsPage() {
                       <div className="flex items-center gap-2">
                         {r.driverId?.photo ? (
                           <img
-                            src={`${process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") || "http://localhost:8000"}${r.driverId.photo}`}
+                            src={`${process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:8000"}${r.driverId.photo}`}
                             alt={r.driverId?.name || r.driverName || "Driver"}
                             className="h-7 w-7 rounded-full object-cover border border-slate-200 shadow-2xs shrink-0"
                           />

@@ -47,7 +47,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
   "http://localhost:8000";
 
 export default function ProfilePage() {

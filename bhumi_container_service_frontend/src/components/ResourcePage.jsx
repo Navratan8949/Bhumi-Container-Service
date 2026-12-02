@@ -388,7 +388,7 @@ function formatValue(
         : options?.drivers?.find((d) => (d._id || d.id) === value);
     const photo = rawObj?.photo;
     const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
       "http://localhost:8000";
 
     return (
@@ -7907,7 +7907,7 @@ function Field({
 
   if (field.type === "file") {
     const baseUrl =
-      process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
       "http://localhost:8000";
     return (
       <label className="block">
