@@ -6,4 +6,12 @@ uploads/users/*
 uploads/vehicle-documents/*
 !uploads/.gitkeep
 .DS_Store
+**/.DS_Store
+__MACOSX/
+**/__MACOSX/
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
 npm-debug.log*

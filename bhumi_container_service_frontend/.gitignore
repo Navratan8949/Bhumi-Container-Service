@@ -16,8 +16,16 @@ out/
 build/
 dist/
 
-# misc & OS
+# misc & OS (macOS)
 .DS_Store
+**/.DS_Store
+__MACOSX/
+**/__MACOSX/
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
 *.pem
 *.log
 npm-debug.log*
